@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scan Pasada - Terminal Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-bus"></i>
+                    <h1>Scan Pasada Dashboard</h1>
+                </div>
+                <div class="header-info">
+                    <div class="status-indicator">
+                        <span class="status-dot" id="connectionStatus"></span>
+                        <span id="connectionText">Connecting...</span>
+                    </div>
+                    <div class="last-updated">
+                        Last Updated: <span id="lastUpdated">--</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Terminal Info Bar -->
+        <div class="terminal-selector">
+            <div class="selector-content">
+                <div class="terminal-display">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span id="fixedTerminalName">Loading...</span>
+                </div>
+                <button id="refreshBtn" class="refresh-btn">
+                    <i class="fas fa-sync-alt"></i>
+                    Refresh
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Terminal Info Card -->
+            <div class="info-card terminal-info">
+                <div class="card-header">
+                    <h2><i class="fas fa-building"></i> Terminal Information</h2>
+                </div>
+                <div class="card-content">
+                    <div class="terminal-details">
+                        <div class="detail-item">
+                            <span class="label">Terminal Name:</span>
+                            <span class="value" id="terminalName">Select a terminal</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="label">Active Queues:</span>
+                            <span class="value" id="activeQueuesCount">0</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="label">Total Drivers:</span>
+                            <span class="value" id="totalDrivers">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Queues Grid -->
+            <div class="queues-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-list"></i> Active Queues</h2>
+                    <div class="queue-stats">
+                        <span class="stat-item">
+                            <i class="fas fa-clock"></i>
+                            <span id="waitingQueues">0</span> Waiting
+                        </span>
+                        <span class="stat-item">
+                            <i class="fas fa-road"></i>
+                            <span id="onTripQueues">0</span> On Trip
+                        </span>
+                    </div>
+                </div>
+                <div class="queues-grid" id="queuesGrid">
+                    <!-- Queue cards will be dynamically inserted here -->
+                </div>
+            </div>
+        </main>
+
+        <!-- Loading Overlay -->
+        <div class="loading-overlay" id="loadingOverlay">
+            <div class="loading-spinner">
+                <i class="fas fa-spinner fa-spin"></i>
+                <p>Loading dashboard data...</p>
+            </div>
+        </div>
+
+        <!-- Error Modal -->
+        <div class="modal" id="errorModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3><i class="fas fa-exclamation-triangle"></i> Connection Error</h3>
+                    <button class="close-btn" onclick="closeErrorModal()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p id="errorMessage">Unable to connect to the server. Please check your connection and try again.</p>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-primary" onclick="retryConnection()">Retry Connection</button>
+                    <button class="btn btn-secondary" onclick="closeErrorModal()">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="config.js"></script>
+    <script src="dashboard.js"></script>
+</body>
+</html>

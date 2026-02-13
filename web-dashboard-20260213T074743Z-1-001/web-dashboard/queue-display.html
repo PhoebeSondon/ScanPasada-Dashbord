@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ScanPasada - Queue Display</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 30px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .terminal-name {
+            font-size: 48px;
+            font-weight: bold;
+            color: #a0ff00;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            margin-bottom: 10px;
+        }
+
+        .datetime {
+            font-size: 20px;
+            color: #fff;
+            opacity: 0.9;
+        }
+
+        .queue-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(600px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .queue-card {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 15px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .queue-card:hover {
+            transform: translateY(-5px);
+            border-color: #a0ff00;
+        }
+
+        .queue-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #a0ff00;
+        }
+
+        .queue-route {
+            font-size: 24px;
+            font-weight: bold;
+            color: #a0ff00;
+        }
+
+        .queue-status {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .status-active {
+            background: #4caf50;
+            color: white;
+        }
+
+        .status-loading {
+            background: #ff9800;
+            color: white;
+        }
+
+        .status-departed {
+            background: #2196f3;
+            color: white;
+        }
+
+        .drivers-table {
+            width: 100%;
+        }
+
+        .table-header {
+            display: grid;
+            grid-template-columns: 80px 1fr 150px 150px;
+            gap: 15px;
+            padding: 12px;
+            background: #a0ff00;
+            color: #333;
+            font-weight: bold;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .driver-row {
+            display: grid;
+            grid-template-columns: 80px 1fr 150px 150px;
+            gap: 15px;
+            padding: 15px 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            align-items: center;
+            transition: background 0.3s ease;
+        }
+
+        .driver-row:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .position-badge {
+            background: #00bcd4;
+            color: white;
+            padding: 8px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .position-badge.first {
+            background: #4caf50;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .driver-name {
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        .passenger-count {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 16px;
+        }
+
+        .count-badge {
+            background: #ff5722;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .next-arrival {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 16px;
+        }
+
+        .time-badge {
+            background: #9c27b0;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            font-size: 24px;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            font-size: 18px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .last-updated {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        .connection-status {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .connected {
+            background: #4caf50;
+            box-shadow: 0 0 10px #4caf50;
+        }
+
+        .disconnected {
+            background: #f44336;
+            box-shadow: 0 0 10px #f44336;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="terminal-name" id="terminalName">Loading Terminal...</div>
+            <div class="datetime" id="datetime"></div>
+        </div>
+
+        <div id="queueContainer" class="queue-grid">
+            <div class="loading">Loading queue data...</div>
+        </div>
+
+        <div class="footer">
+            <div class="last-updated">
+                <span class="connection-status" id="connectionStatus"></span>
+                <span id="lastUpdated">Connecting to server...</span>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        // ============================================
+        // CONFIGURATION - UPDATE THESE VALUES
+        // ============================================
+        const SUPABASE_URL = 'YOUR_SUPABASE_URL_HERE';
+        const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY_HERE';
+        const TERMINAL_ID = 'YOUR_TERMINAL_ID_HERE'; // Or set to null to show all terminals
+
+        // Initialize Supabase client
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        let realtimeChannel = null;
+
+        // ============================================
+        // DATE/TIME UPDATE
+        // ============================================
+        function updateDateTime() {
+            const now = new Date();
+            const options = { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            };
+            document.getElementById('datetime').textContent = now.toLocaleDateString('en-US', options);
+        }
+
+        setInterval(updateDateTime, 1000);
+        updateDateTime();
+
+        // ============================================
+        // FETCH AND DISPLAY QUEUE DATA
+        // ============================================
+        async function fetchQueueData() {
+            try {
+                // Fetch active queues with their drivers
+                let query = supabase
+                    .from('queues')
+                    .select(`
+                        id,
+                        queue_id,
+                        route_name,
+                        terminal_name,
+                        status,
+                        created_at
+                    `)
+                    .eq('status', 'active')
+                    .order('created_at', { ascending: true });
+
+                if (TERMINAL_ID) {
+                    query = query.eq('terminal_name', TERMINAL_ID);
+                }
+
+                const { data: queues, error: queuesError } = await query;
+
+                if (queuesError) throw queuesError;
+
+                // Update terminal name
+                if (queues && queues.length > 0) {
+                    document.getElementById('terminalName').textContent = 
+                        TERMINAL_ID || queues[0].terminal_name || 'All Terminals';
+                }
+
+                // Fetch drivers for each queue
+                const queuesWithDrivers = await Promise.all(
+                    queues.map(async (queue) => {
+                        const { data: drivers, error: driversError } = await supabase
+                            .from('queue_drivers')
+                            .select(`
+                                id,
+                                driver_id,
+                                position,
+                                passenger_count,
+                                status,
+                                session_id,
+                                users!queue_drivers_driver_id_fkey (
+                                    full_name,
+                                    vehicle_capacity
+                                )
+                            `)
+                            .eq('queue_id', queue.queue_id)
+                            .order('position', { ascending: true });
+
+                        if (driversError) {
+                            console.error('Error fetching drivers:', driversError);
+                            return { ...queue, drivers: [] };
+                        }
+
+                        return { ...queue, drivers: drivers || [] };
+                    })
+                );
+
+                displayQueues(queuesWithDrivers);
+                updateConnectionStatus(true);
+                updateLastUpdated();
+
+            } catch (error) {
+                console.error('Error fetching queue data:', error);
+                document.getElementById('queueContainer').innerHTML = 
+                    '<div class="no-data">Error loading queue data. Please check console.</div>';
+                updateConnectionStatus(false);
+            }
+        }
+
+        // ============================================
+        // DISPLAY QUEUES
+        // ============================================
+        function displayQueues(queues) {
+            const container = document.getElementById('queueContainer');
+
+            if (!queues || queues.length === 0) {
+                container.innerHTML = '<div class="no-data">No active queues at this time</div>';
+                return;
+            }
+
+            container.innerHTML = queues.map(queue => `
+                <div class="queue-card">
+                    <div class="queue-header">
+                        <div class="queue-route">${queue.route_name}</div>
+                        <div class="queue-status status-${queue.status}">${queue.status}</div>
+                    </div>
+                    
+                    ${queue.drivers && queue.drivers.length > 0 ? `
+                        <div class="drivers-table">
+                            <div class="table-header">
+                                <div>Position</div>
+                                <div>Driver</div>
+                                <div>Passengers</div>
+                                <div>Status</div>
+                            </div>
+                            ${queue.drivers.map(driver => `
+                                <div class="driver-row">
+                                    <div class="position-badge ${driver.position === 1 ? 'first' : ''}">
+                                        #${driver.position}
+                                    </div>
+                                    <div class="driver-name">
+                                        ${driver.users?.full_name || 'Unknown Driver'}
+                                    </div>
+                                    <div class="passenger-count">
+                                        <span class="count-badge">
+                                            ${driver.passenger_count || 0}/${driver.users?.vehicle_capacity || 16}
+                                        </span>
+                                    </div>
+                                    <div class="next-arrival">
+                                        <span class="time-badge">${driver.status || 'Waiting'}</span>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : '<div class="no-data">No drivers in queue</div>'}
+                </div>
+            `).join('');
+        }
+
+        // ============================================
+        // REAL-TIME SUBSCRIPTIONS
+        // ============================================
+        function setupRealtimeSubscription() {
+            // Subscribe to changes in queues and queue_drivers tables
+            realtimeChannel = supabase
+                .channel('queue-changes')
+                .on(
+                    'postgres_changes',
+                    { event: '*', schema: 'public', table: 'queues' },
+                    (payload) => {
+                        console.log('Queue change detected:', payload);
+                        fetchQueueData();
+                    }
+                )
+                .on(
+                    'postgres_changes',
+                    { event: '*', schema: 'public', table: 'queue_drivers' },
+                    (payload) => {
+                        console.log('Queue driver change detected:', payload);
+                        fetchQueueData();
+                    }
+                )
+                .subscribe((status) => {
+                    console.log('Realtime subscription status:', status);
+                    if (status === 'SUBSCRIBED') {
+                        updateConnectionStatus(true);
+                    }
+                });
+        }
+
+        // ============================================
+        // CONNECTION STATUS
+        // ============================================
+        function updateConnectionStatus(connected) {
+            const statusElement = document.getElementById('connectionStatus');
+            statusElement.className = `connection-status ${connected ? 'connected' : 'disconnected'}`;
+        }
+
+        function updateLastUpdated() {
+            const now = new Date();
+            document.getElementById('lastUpdated').textContent = 
+                `Last updated: ${now.toLocaleTimeString()}`;
+        }
+
+        // ============================================
+        // INITIALIZATION
+        // ============================================
+        async function initialize() {
+            console.log('Initializing queue display...');
+            
+            // Initial data fetch
+            await fetchQueueData();
+            
+            // Setup real-time subscriptions
+            setupRealtimeSubscription();
+            
+            // Refresh data every 30 seconds as backup
+            setInterval(fetchQueueData, 30000);
+        }
+
+        // Start the application
+        initialize();
+
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', () => {
+            if (realtimeChannel) {
+                supabase.removeChannel(realtimeChannel);
+            }
+        });
+    </script>
+</body>
+</html>
